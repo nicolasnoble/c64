@@ -39,6 +39,7 @@ EXE    := .exe
 native  = $(subst /,\,$(1))
 run     = $(call native,$(1))$(EXE)
 rmtree  = if exist "$(1)" rmdir /s /q "$(1)"
+rename  = move /y $(call native,$(1) $(2)) >nul
 sha256  = certutil -hashfile $(call native,$(1)) SHA256 | findstr /i $(2)
 
 define NO_HOST_CXX
@@ -75,6 +76,7 @@ else
 EXE    :=
 run     = ./$(1)
 rmtree  = rm -rf $(1)
+rename  = mv $(1) $(2)
 sha256  = echo "$(2)  $(1)" | sha256sum -c -
 endif
 
@@ -131,8 +133,9 @@ $(GTEST)/src/gtest_main.cc: build/$(GTEST_NAME).tar.gz
 	tar -xzmf $< -C build
 
 build/$(GTEST_NAME).tar.gz: | build
-	curl -sSLf --retry 3 -o $@ $(GTEST_URL)
-	$(call sha256,$@,$(GTEST_SHA256))
+	curl -sSLf --retry 3 -o $@.part $(GTEST_URL)
+	$(call sha256,$@.part,$(GTEST_SHA256))
+	$(call rename,$@.part,$@)
 endif
 
 $(ROMS):
