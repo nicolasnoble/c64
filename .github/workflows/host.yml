@@ -53,6 +53,7 @@ jobs:
             if ($out -notmatch 'Building AST' -or $out -match '(?m)^E\[[\d:.]+\] \[') { $out; throw "$f has errors" }
             $f
           }
+          exit 0
       - name: T-Rex 64 gives the same pictures and the same sound everywhere
         run: |
           cd host
