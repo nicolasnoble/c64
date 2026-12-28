@@ -9,3 +9,4 @@ roms.h
 prg.h
 *.prg
 *.zip
+.cache/

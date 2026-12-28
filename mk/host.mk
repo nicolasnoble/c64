@@ -17,6 +17,7 @@ ROOT := $(MK)..
 OPENROMS_URL := https://raw.githubusercontent.com/MEGA65/open-roms/f9a1bab1fddc99aeb872ca7c15dac71197c86ac7/bin
 ROMS := basic_generic.rom kernal_generic.rom chargen_openroms.rom
 
+# The version is also in /.clangd.
 GTEST_NAME   := googletest-1.18.0
 GTEST_URL    := https://github.com/google/googletest/releases/download/v1.18.0/$(GTEST_NAME).tar.gz
 GTEST_SHA256 := 6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5

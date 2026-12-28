@@ -40,6 +40,17 @@ jobs:
             make -C "test/$($t.Name)" -j3 check
             if ($LASTEXITCODE) { throw "$($t.Name) failed" }
           }
+      - name: clangd finds no errors in what the PC builds
+        if: runner.os == 'Windows'
+        run: |
+          $clangd = 'C:\Program Files\LLVM\bin\clangd.exe'
+          & $clangd --version
+          foreach ($f in @('c64/c64.cpp', 'c64/sid.cpp') + (git ls-files 'host/*.cpp' 'test/*.cpp')) {
+            $out = & $clangd "--check=$((Resolve-Path $f).Path)" 2>&1 | Out-String
+            # It also fails when one of its refactorings does not apply, so look for the errors it names.
+            if ($out -notmatch 'Building AST' -or $out -match '(?m)^E\[[\d:.]+\] \[') { $out; throw "$f has errors" }
+            $f
+          }
       - name: T-Rex 64 gives the same pictures and the same sound everywhere
         run: |
           cd host

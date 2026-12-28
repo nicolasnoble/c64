@@ -1824,7 +1824,7 @@ struct Translator {
 
 // Every word emitted goes through its fields, so all but its two large arrays are
 // in the scratchpad.
-__attribute__((section(".scratchpad"))) alignas(Translator) uint8_t s_trBytes[sizeof(Translator)];
+alignas(Translator) __attribute__((section(".scratchpad"))) uint8_t s_trBytes[sizeof(Translator)];
 Translator& s_tr = *reinterpret_cast<Translator*>(s_trBytes);
 
 void setBits(uint32_t start, uint32_t end) {

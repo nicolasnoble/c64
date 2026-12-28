@@ -1,0 +1,28 @@
+# For clangd, on top of compile_flags.txt, which is enough for the machine on the PC.
+# Paths are from the root of the repository.
+If:
+  PathMatch: host/.*
+CompileFlags:
+  Add: [-DC64_REF, -Ihost/stub]
+---
+# GoogleTest is there after `make -C test/boot check`.
+If:
+  PathMatch: test/.*
+CompileFlags:
+  Add: [-Itest/boot/build/googletest-1.18.0/googletest/include]
+---
+# The PlayStation side needs the nugget submodule and the MIPS compiler. clangd asks that
+# compiler for its headers only when started with --query-driver, see .vscode/settings.json.
+If:
+  PathMatch: (c64/(c64jit|c64main|disc|render|sidout)|m6502bench/(m6502bench|m6502jit))\.(cpp|hh)
+CompileFlags:
+  Remove: [-DC64_HOST_ONLY]
+  Add:
+    - -march=mips1
+    - -mabi=32
+    - -ffreestanding
+    - -fno-builtin
+    - -Inugget
+    - -Inugget/third_party/EASTL/include
+    - -Inugget/third_party/EABase/include/Common
+  Compiler: mipsel-none-elf-g++
