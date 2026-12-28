@@ -41,9 +41,11 @@ jobs:
             if ($LASTEXITCODE) { throw "$($t.Name) failed" }
           }
       - name: clangd finds no errors in what the PC builds
-        if: runner.os == 'Windows'
         run: |
-          $clangd = 'C:\Program Files\LLVM\bin\clangd.exe'
+          curl -sSfL --retry 3 -o clangd.zip https://github.com/clangd/clangd/releases/download/23.1.0/clangd-$(if ($IsWindows) { 'windows' } else { 'linux' })-23.1.0.zip
+          Expand-Archive clangd.zip $env:RUNNER_TEMP
+          $clangd = "$env:RUNNER_TEMP/clangd_23.1.0/bin/clangd$(if ($IsWindows) { '.exe' })"
+          if (-not $IsWindows) { chmod +x $clangd }
           & $clangd --version
           foreach ($f in @('c64/c64.cpp', 'c64/sid.cpp') + (git ls-files 'host/*.cpp' 'test/*.cpp')) {
             $out = & $clangd "--check=$((Resolve-Path $f).Path)" 2>&1 | Out-String
