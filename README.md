@@ -15,6 +15,10 @@ Prompt or PowerShell, with Visual Studio's "Desktop development with C++" worklo
 `winget install ezwinports.make`. A new program for the PC takes a few lines of Makefile, see `mk/host.mk` and
 `host/Makefile`. The PlayStation side (`c64/`) has only been built on Linux.
 
+clangd works without setting anything up: `.clangd` has the flags for both sides. Run `make -C test/boot check` once for
+GoogleTest's headers. The files with PSYQo in them need the nugget submodule and the MIPS toolchain, and an editor that
+passes `--query-driver=**/mipsel-*-g*` to clangd, as `.vscode/` does.
+
 Tests are GoogleTest programs in `test/`, a folder each, and build like `host/`. `make -C test/boot check` builds and
 runs one, and `make -C test/boot check GTEST_FILTER=Boot.Ready` only some of it. For a new one, copy the Makefile of
 `test/boot/`: GoogleTest and the ROMs are fetched for it, and CI runs every folder. `test/machine.hh` loads the ROMs and
