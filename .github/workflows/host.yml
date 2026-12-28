@@ -34,6 +34,12 @@ jobs:
           }
           make -C host -j3
           if ($LASTEXITCODE) { throw 'build failed' }
+      - name: Tests
+        run: |
+          foreach ($t in Get-ChildItem test -Directory) {
+            make -C "test/$($t.Name)" -j3 check
+            if ($LASTEXITCODE) { throw "$($t.Name) failed" }
+          }
       - name: T-Rex 64 gives the same pictures and the same sound everywhere
         run: |
           cd host
@@ -51,5 +57,7 @@ jobs:
           RUN_SHA256: 8EE3C6A33F80640DB49179B5C118926AF97705C7C4FD5C79311ABDE206C95447
       - name: Clean
         run: |
-          make -C host clean
-          if ($LASTEXITCODE -or (Test-Path host/build)) { throw 'clean failed' }
+          foreach ($d in @('host') + (Get-ChildItem test -Directory | ForEach-Object { "test/$($_.Name)" })) {
+            make -C $d clean
+            if ($LASTEXITCODE -or (Test-Path $d/build)) { throw 'clean failed' }
+          }
