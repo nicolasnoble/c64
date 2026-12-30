@@ -24,7 +24,7 @@ SOFTWARE.
 
 */
 
+#include "../../c64/keyboard.hh"
 #include "feed.hh"
 
-// TODO: call the function that turns a poll into c64::g_keys.
-void feed(const uint8_t poll[12]) {}
+void feed(const uint8_t poll[12]) { keyboard::poll(poll); }
