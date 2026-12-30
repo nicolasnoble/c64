@@ -188,9 +188,9 @@ void rebuild() {
 
 void poll(const uint8_t reply[12]) {
     const uint8_t count = reply[0];
-    if (count == 0xff) {
+    if (count > 11) {
         releaseAll();
-    } else if (count <= 11) {
+    } else {
         for (uint32_t i = 1; i <= count; i++) decode(reply[i]);
     }
     apply();

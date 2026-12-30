@@ -218,9 +218,16 @@ TEST_F(Matrix, OnlyTheCountedBytes) {
     const uint8_t one[12] = {1, 0x1c, 0x32};
     feed(one);
     EXPECT_EQ(poll(), Held{A});
-    const uint8_t twelve[12] = {12, 0x32};
-    feed(twelve);
-    EXPECT_EQ(held(), Held{A});
+}
+
+TEST_F(Matrix, CountAboveElevenReleasesEverything) {
+    for (int count = 12; count <= 255; count++) {
+        EXPECT_EQ(poll({0x1c}), Held{A}) << count;
+        const uint8_t reply[12] = {uint8_t(count), 0x32};
+        feed(reply);
+        EXPECT_EQ(held(), Held{}) << count;
+        EXPECT_EQ(poll(), Held{}) << count;
+    }
 }
 
 TEST_F(Matrix, FullQueueLeavesNothingStuck) {
