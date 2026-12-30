@@ -108,6 +108,10 @@ void releaseAll() {
 }
 
 void decode(uint8_t byte) {
+    if (byte == 0x00 || byte == 0xaa) {
+        releaseAll();
+        return;
+    }
     if (s_skip) {
         s_skip--;
         return;
@@ -122,10 +126,8 @@ void decode(uint8_t byte) {
         case 0xe1:  // Pause: seven more bytes, and no release to come
             s_skip = 7;
             return;
-        case 0x00:  // the keyboard lost keys
-        case 0xff:
-        case 0xaa:  // it has just been reset
-        case 0xfc:
+        case 0xff:  // lost keys too
+        case 0xfc:  // self test failed
             releaseAll();
             return;
         case 0xee:  // answers to commands
